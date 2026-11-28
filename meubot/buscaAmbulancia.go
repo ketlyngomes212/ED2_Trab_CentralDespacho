@@ -1,5 +1,4 @@
 //buscaAmbulancia.go realiza a busca pelo chamado mais próximo
-
 package main
 
 func chamadoOcupado(ids []int, id int) bool {
@@ -11,13 +10,13 @@ func chamadoOcupado(ids []int, id int) bool {
 	return false
 }
 
-//chamadoServe diz se o chamado c pode ser atribuído pela ambulância
+// diz se o chamado c pode ser atribuído pela ambulância
 func chamadoServe(c Chamado, ax, ay, turno int, atribuidos []int) bool {
 	return !chamadoOcupado(atribuidos, c.ID) &&
 		turno+calculaDistancia(c.X, c.Y, ax, ay)-1 <= c.Prazo
 }
 
-//vizinhoDireita devolve, na linha y, o chamado mais próximo que serve e que esteja na coluna ax ou à direita
+// devolve na linha y, o chamado mais próximo que serve e que esteja na coluna ax ou à direita
 func (e *indiceEspacial) vizinhoDireita(y, ax, ay, turno, limite int, atribuidos []int, tab *tabelaChamados) (Chamado, bool) {
 	raiz := e.linhas[y]
 	k, ok := sucessorOuIgual(raiz, chave(ax, 0))
@@ -34,7 +33,7 @@ func (e *indiceEspacial) vizinhoDireita(y, ax, ay, turno, limite int, atribuidos
 	return Chamado{}, false
 }
 
-//vizinhoEsquerda é o espelho: o chamado mais próximo que serve na coluna ax-1 ou à esquerda dela.
+// é o espelho, o chamado mais próximo que serve na coluna ax-1 ou à esquerda dela.
 func (e *indiceEspacial) vizinhoEsquerda(y, ax, ay, turno, limite int, atribuidos []int, tab *tabelaChamados) (Chamado, bool) {
 	raiz := e.linhas[y]
 	k, ok := antecessorOuIgual(raiz, chave(ax, 0)-1)
@@ -51,7 +50,7 @@ func (e *indiceEspacial) vizinhoEsquerda(y, ax, ay, turno, limite int, atribuido
 	return Chamado{}, false
 }
 
-//melhorNaLinha compara o melhor candidato de cada lado e define o melhor entre os dois
+//compara o melhor candidato de cada lado e define o melhor entre os dois
 func (e *indiceEspacial) melhorNaLinha(y, ax, ay, turno, limite int, atribuidos []int, tab *tabelaChamados) (Chamado, bool) {
 	cd, okD := e.vizinhoDireita(y, ax, ay, turno, limite, atribuidos, tab)
 	ce, okE := e.vizinhoEsquerda(y, ax, ay, turno, limite, atribuidos, tab)
@@ -71,7 +70,7 @@ func (e *indiceEspacial) melhorNaLinha(y, ax, ay, turno, limite int, atribuidos 
 	return ce, true
 }
 
-//buscarMelhor realiza a expansão linha a linha, quando encontra um candidato, define ele como limite
+// realiza a expansão linha a linha, quando encontra um candidato, define ele como limite
 func (e *indiceEspacial) buscarMelhor(ax, ay, turno, limiteInicial int, atribuidos []int, tab *tabelaChamados) (Chamado, bool) {
 	altura := len(e.linhas)
 	limite := limiteInicial

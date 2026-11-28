@@ -1,5 +1,4 @@
 //heapPrazos.go implementa a fila de prioridade por prazo, utilizada para remoção de chamados expirados
-
 package main
 
 type item struct {

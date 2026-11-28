@@ -15,23 +15,3 @@ func calculaDistancia(x1, y1, x2, y2 int) int {
 
 	return dx + dy
 }
-
-func direcao(x, y, destinoX, destinoY int) string {
-	if x < destinoX {
-		return "L"
-	}
-
-	if x > destinoX {
-		return "O"
-	}
-
-	if y < destinoY {
-		return "S"
-	}
-
-	if y > destinoY {
-		return "N"
-	}
-
-	return "P"
-}

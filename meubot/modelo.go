@@ -1,6 +1,6 @@
-//modelo.go contém todas as representações dos elementos do jogo
-
 package main
+
+// modelo.go contém as representações dos elementos do jogo.
 
 type Chamado struct {
 	ID    int

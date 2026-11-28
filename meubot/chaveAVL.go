@@ -1,5 +1,4 @@
 //chaveAVL.go define a chave usada nas AVLs em cada linha
-
 package main
 
 //deslocamento é 2 elevado a 32
@@ -10,12 +9,12 @@ func chave(x, id int) int {
 	return x*deslocamento + id
 }
 
-//xDaChave devolve a coluna x guardada numa chave
+// devolve a coluna x guardada numa chave
 func xDaChave(k int) int {
 	return k / deslocamento
 }
 
-//idDaChave devolve o id do chamado guardado numa chave
+//devolve o id do chamado guardado numa chave
 func idDaChave(k int) int {
 	return k % deslocamento
 }

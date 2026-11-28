@@ -1,5 +1,4 @@
 //avl.go implementa a AVL utilizada nas buscas por chamados
-
 package main
 
 type noAvl struct {
