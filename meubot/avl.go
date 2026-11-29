@@ -1,4 +1,7 @@
-//avl.go implementa a AVL utilizada nas buscas por chamados
+//avl.go implementa uma AVL de inteiros utilizada na busca por chamados.
+//Cada linha recebe sua própria AVL, o que garante eficiência em inserções, buscas,
+//remoções, devido a sua altura.
+
 package main
 
 type noAvl struct {
@@ -8,6 +11,7 @@ type noAvl struct {
 	dir   *noAvl
 }
 
+//alturaNo define como 0 a altura nil, sendo útil nos balanceamentos
 func alturaNo(n *noAvl) int {
 	if n == nil {
 		return 0
@@ -15,6 +19,7 @@ func alturaNo(n *noAvl) int {
 	return n.alt
 }
 
+//maxInt retorna o maior valor em uma comparação
 func maxInt(a, b int) int {
 	if a > b {
 		return a
@@ -22,11 +27,12 @@ func maxInt(a, b int) int {
 	return b
 }
 
+//atualizar recalcula a altura da AVL
 func atualizar(n *noAvl) {
 	n.alt = 1 + maxInt(alturaNo(n.esq), alturaNo(n.dir))
 }
 
-//fator de balanceamento da AVL
+//fatorBalanceamento retorna o fator da AVL, para verificar a necessidade de balanceamento
 func fatorBalanceamento(n *noAvl) int {
 	return alturaNo(n.esq) - alturaNo(n.dir)
 }
@@ -50,7 +56,8 @@ func rotacaoEsquerda(x *noAvl) *noAvl {
 	return y
 }
 
-//faz o balanceamento da AVL
+//balancear realiza todo o processo de balanceamento da AVL caso o fator retornado esteja
+//fora do intervalo -1 e 1
 func balancear(n *noAvl) *noAvl {
 	atualizar(n)
 	fb := fatorBalanceamento(n)

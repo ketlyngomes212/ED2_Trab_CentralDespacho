@@ -1,4 +1,6 @@
-//heapPrazos.go implementa a fila de prioridade por prazo, utilizada para remoção de chamados expirados
+// heapPrazos.go implementa a fila de prioridade por prazo,
+// utilizada para remoção de chamados expirados
+
 package main
 
 type item struct {
@@ -14,6 +16,7 @@ func pai(i int) int { return (i - 1) / 2 }
 func esq(i int) int { return 2*i + 1 }
 func dir(i int) int { return 2*i + 2 }
 
+//subir move o chamado para cima enquanto seu prazo for menor que o do pai
 func (h *heapPrazos) subir(i int) {
 	for i > 0 && h.itens[i].prazo < h.itens[pai(i)].prazo {
 		h.itens[i], h.itens[pai(i)] = h.itens[pai(i)], h.itens[i]
@@ -21,6 +24,7 @@ func (h *heapPrazos) subir(i int) {
 	}
 }
 
+//descer move o chamado para baixo enquanto seu prazo for maior que o do filho
 func (h *heapPrazos) descer(i int) {
 	n := len(h.itens)
 	for esq(i) < n {

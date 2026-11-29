@@ -1,5 +1,7 @@
 package main
 
+//protocolo.go lida com toda a comunicação do servidor com o jogo.
+
 import (
 	"bufio"
 	"fmt"

@@ -1,4 +1,6 @@
-//tabHash.go implementa a tabela hash com encadeamento dos chamados abertos indexados por id
+//tabHash.go implementa a tabela hash que guarda os chamados abertos
+//encadeados, indexados pelo ID.
+
 package main
 
 //no guarda um chamado e o índice do próximo nó da mesma caixa
@@ -17,6 +19,7 @@ type tabelaChamados struct {
 const tamanhoTabela = 1000003 // número de caixas (primo)
 const capacidadeNos = 1000000 // tamanho do pool de nós
 
+//posicao calcula a caixa de um ID
 func posicao(id int) int {
 	return id % tamanhoTabela
 }
@@ -37,7 +40,7 @@ func novaTabela() *tabelaChamados {
 	return t
 }
 
-// Inserir guarda o chamado. Devolve false se o pool acabou.
+//Inserir guarda o chamado e devolve false caso o pool tenha acabado
 func (t *tabelaChamados) Inserir(c Chamado) bool {
 	if t.livre == -1 {
 		return false
@@ -52,7 +55,7 @@ func (t *tabelaChamados) Inserir(c Chamado) bool {
 	return true
 }
 
-// Buscar procura o chamado de identificador id.
+//Buscar procura o chamado de identificador ID
 func (t *tabelaChamados) Buscar(id int) (Chamado, bool) {
 	n := t.chaves[posicao(id)]
 	for n != -1 {
@@ -64,7 +67,8 @@ func (t *tabelaChamados) Buscar(id int) (Chamado, bool) {
 	return Chamado{}, false
 }
 
-// Remover tira o chamado da tabela e o devolve, para que quem chamou possa retirá-lo também dos outros índices.
+//Remover tira o chamado da tabela e o devolve, para que quem
+//chamou possa retirá-lo também dos outros índices
 func (t *tabelaChamados) Remover(id int) (Chamado, bool) {
 	caixa := posicao(id)
 	anterior := -1

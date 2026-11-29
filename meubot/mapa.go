@@ -1,4 +1,5 @@
-// grade de bloqueios, distância real até o hospital mais prox (BFS) e caminho real até um chamado 
+// mapa.go possui todas as implementações da Etapa 2, com a grade de bloqueios
+// para células impossíveis de acessar e BFS para os hospitais
 package main
 
 var (
@@ -12,7 +13,7 @@ var deltaX = [4]int{0, 0, 1, -1}
 var deltaY = [4]int{-1, 1, 0, 0}
 var nomeDir = [4]string{"N", "S", "L", "O"}
 
-// marca como bloqueadas as células do retângulo
+//marcarBloqueio marca uma célula como bloqueada e inacessível
 func marcarBloqueio(x1, y1, x2, y2 int) {
 	for y := y1; y <= y2; y++ {
 		for x := x1; x <= x2; x++ {
@@ -23,14 +24,15 @@ func marcarBloqueio(x1, y1, x2, y2 int) {
 	}
 }
 
-// faz uma BFS partindo de todos os hospitais ao mesmo  tempo. No fim distHosp[célula] é o menor número de movimentos até algum hosp 
+//calcularDistHospitais realiza uma BFS partindo de todos os hospitais ao mesmo tempo.
+//No fim distHosp[célula] é o menor número de movimentos até algum hospital
 func calcularDistHospitais() {
 	n := largMapa * alturaMapa
 	distHosp = make([]int16, n)
 	for i := range distHosp {
 		distHosp[i] = -1
 	}
-	fila := make([]int32, 0, n) 
+	fila := make([]int32, 0, n)
 	for _, h := range hospitais {
 		c := h.Y*largMapa + h.X
 		if distHosp[c] == -1 {
@@ -57,7 +59,7 @@ func calcularDistHospitais() {
 	}
 }
 
-// devolve a distância real da célula ao hospital mais próximo.
+//distanciaAoHospital devolve a distância entre a célula e o hospital mais próximo
 func distanciaAoHospital(x, y int) int {
 	d := distHosp[y*largMapa+x]
 	if d < 0 {
@@ -66,7 +68,8 @@ func distanciaAoHospital(x, y int) int {
 	return int(d)
 }
 
-// devolve a direção de um passo que diminui em 1 a distância até o hospital mais próximo
+//moverParHospital devolve a direção de um passo que diminui em 1 a distância
+//até o hospital mais próximo
 func moverParaHospital(x, y int) string {
 	d := distHosp[y*largMapa+x]
 	if d <= 0 {
@@ -84,7 +87,7 @@ func moverParaHospital(x, y int) string {
 	return "P"
 }
 
-// A*: caminho real da ambulância até o chamado.
+//A* trata do caminho real da ambulância até o chamado.
 type noBusca struct {
 	chave int64 // f na parte alta, (máximo - g) na baixa: menor f, depois maior g
 	cel   int32
@@ -102,6 +105,7 @@ var (
 	abertos []noBusca
 )
 
+//prepararBusca aloca os arrays do A*
 func prepararBusca() {
 	n := largMapa * alturaMapa
 	gCusto = make([]int16, n)
@@ -113,6 +117,7 @@ func prepararBusca() {
 	abertos = make([]noBusca, 0, 1<<18)
 }
 
+//subirAberto e descerAberto funcionam com o heap mínimo de chamados abertos
 func subirAberto(i int) {
 	for i > 0 {
 		p := (i - 1) / 2
@@ -143,11 +148,13 @@ func descerAberto(i int) {
 	}
 }
 
+//empurrarAberto insere um nó na fila de prioridade do A*
 func empurrarAberto(f, g int, cel int32) {
 	abertos = append(abertos, noBusca{chave: int64(f)<<bitsG | int64(mascaraG-g), cel: cel})
 	subirAberto(len(abertos) - 1)
 }
 
+//retirarAberto remove o nó de menor chave
 func retirarAberto() noBusca {
 	topo := abertos[0]
 	ultimo := len(abertos) - 1
@@ -159,7 +166,8 @@ func retirarAberto() noBusca {
 	return topo
 }
 
-// é quanto o índice da célula muda ao andar na direção d.
+//deltaCelula devolve a variação do índice de célula ao seguir uma direção,
+//utilizada para reconstrução do caminho a partir do destino até a origem
 func deltaCelula(d uint8) int {
 	switch d {
 	case 0:
@@ -172,7 +180,8 @@ func deltaCelula(d uint8) int {
 	return -1
 }
 
-// procura um caminho mais curto de (sx, sy) até (tx, ty) com no máximo limite movimentos
+//caminhoReal procura um caminho mais curto de (sx, sy) até (tx, ty) com no máximo
+//limite movimentos. O caminho retorna como uma sequência de direções a seguir
 func caminhoReal(sx, sy, tx, ty, limite int, saida []byte) ([]byte, bool) {
 	saida = saida[:0]
 	inicio := sy*largMapa + sx
@@ -256,10 +265,11 @@ func caminhoReal(sx, sy, tx, ty, limite int, saida []byte) ([]byte, bool) {
 	return saida, achou
 }
 
+//BFS da ambulância: acha, pela distância REAL, o chamado mais rentável
+//entre os mais próximos.
 
-// BFS da ambulância: acha, pela distância REAL, o chamado mais rentável entre os mais próximos
-
-// folgaBusca: depois de achar o primeiro chamado a distância d, a BFS continua mais folgaBusca(d) passos, para comparar valor por turno com os vizinhos.
+//folgaBusca determina quantos passos extras a BFS continua após achar um chamado,
+//permitindo comparações com chamados mais longe mas que possuam maior valor por turno
 func folgaBusca(d int) int {
 	return folgaBase + d/folgaDiv
 }
@@ -272,7 +282,8 @@ func maisRentavel(v1, custo1, v2, custo2 int) bool {
 	return v1*custo2 > v2*custo1 // v1/custo1 > v2/custo2, sem divisão
 }
 
-// devolve o chamado de maior valor por turno gasto (ir até ele + levar ao hospital) entre os mais próximos, o caminho até ele e o custo
+//buscaProxima faz a BFS da ambulância através da distância real, escolhendo o
+//melhor candidato com o custo e caminho
 func buscaProxima(ax, ay, turno int, excl []int, saida []byte) (Chamado, int, []byte, bool) {
 	saida = saida[:0]
 	inicio := ay*largMapa + ax

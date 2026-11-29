@@ -1,4 +1,6 @@
-//distancia.go implementa a distância de Manhattan e a direção das ambulâncias
+//distancia.go implementa a distância de Manhattan entre dois pontos
+//no mapa, a qual foi utilizada na Etapa 1.
+//Na Etapa 2, foi utilizada apenas como heurística no A*.
 
 package main
 

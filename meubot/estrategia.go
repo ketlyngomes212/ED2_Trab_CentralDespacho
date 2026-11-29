@@ -1,30 +1,31 @@
-//estrategia.go define como cada ambulância vai jogar no turno
+// estrategia.go define a jogada de cada ambulância por turno.
 package main
 
-// estadoAmb é a memória de uma ambulância entre turnos.
+//estadoAmb é a memória de uma ambulância entre turnos
 type estadoAmb struct {
-	alvo             int   
-	alvoGrave        bool   
-	alvoValor        int    
-	alvoX, alvoY     int    
-	cam              []byte 
-	pos              int    
-	esperaX, esperaY int    
-	rejeitado        int    
+	alvo             int
+	alvoGrave        bool
+	alvoValor        int
+	alvoX, alvoY     int
+	cam              []byte
+	pos              int
+	esperaX, esperaY int
+	rejeitado        int
 }
 
 var (
 	estados   []estadoAmb
 	numAmb    int
-	orcamento int    
-	buffExcl  []int  
-	buffAux   []byte 
+	orcamento int
+	buffExcl  []int
+	buffAux   []byte
 )
 
-// limita o trabalho de caminhos num turno
+//orcamentoPorTurno limita o trabalho de caminhos num turno
 const orcamentoPorTurno = 400000
 
-// a cada quantos turnos uma ambulância com alvo comum procura um grave melhor
+//periodoReavaliar decide a cada quantos turnos uma ambulância com alvo comum
+//procura um grave melhor
 const periodoReavaliar = 2
 
 func iniciarEstados() {
@@ -38,7 +39,7 @@ func iniciarEstados() {
 	buffAux = make([]byte, 0, 1024)
 }
 
-// diz se a ambulância continua com um alvo que vale a pena seguir.
+//alvoValido diz se a ambulância continua com um alvo que vale a pena seguir
 func alvoValido(a Ambulancia, e *estadoAmb) bool {
 	if e.alvo == -1 || !a.Livre {
 		return false
@@ -53,6 +54,7 @@ func alvoValido(a Ambulancia, e *estadoAmb) bool {
 	return aberto
 }
 
+//pesoDoChamado aplica o peso de um chamado grave antes da comparação de taxa
 func pesoDoChamado(c Chamado) int {
 	if ehGrave(c) {
 		return c.Valor * pesoGrave
@@ -60,6 +62,7 @@ func pesoDoChamado(c Chamado) int {
 	return c.Valor
 }
 
+//guardarAlvo registra o chamado escolhido no estado da ambulância
 func guardarAlvo(a Ambulancia, e *estadoAmb, c Chamado) {
 	e.alvo = c.ID
 	e.alvoGrave = ehGrave(c)
@@ -69,7 +72,8 @@ func guardarAlvo(a Ambulancia, e *estadoAmb, c Chamado) {
 	e.esperaX, e.esperaY = a.X, a.Y
 }
 
-// tentarGrave olha o melhor grave do índice, confere o caminho real com A* e devolve true se ele rende mais que a alternativa (valor valorAtual, custo custoAtual)
+//tentarGrave busca o melhor chamado grave pela AVL, confere o caminho real com A* e
+//devolve true se ele rende mais que o alvo atual (valor valorAtual, custo custoAtual)
 func tentarGrave(a Ambulancia, turno int, excl []int, e *estadoAmb, temAtual bool, valorAtual, custoAtual int) (Chamado, bool) {
 	g, ok := indiceGrave.buscarMelhor(a.X, a.Y, turno, alcanceGrave, excl, tab)
 	if !ok {
@@ -94,7 +98,7 @@ func tentarGrave(a Ambulancia, turno int, excl []int, e *estadoAmb, temAtual boo
 	return g, true
 }
 
-// escolhe um chamado e o caminho real até ele.
+//novoAlvo escolhe um chamado e calcula o caminho real até ele
 func novoAlvo(a Ambulancia, turno int, atribuidos []int, e *estadoAmb) bool {
 	excl := append(buffExcl[:0], atribuidos...)
 	defer func() { buffExcl = excl }()
@@ -132,7 +136,8 @@ func novoAlvo(a Ambulancia, turno int, atribuidos []int, e *estadoAmb) bool {
 	return false
 }
 
-// ve quem está indo atrás de um chamado comum procura um grave que renda mais
+//reavaliar verifica se quem está indo para um chamado comum poderia trocar
+//por um chamado grave que renda mais
 func reavaliar(a Ambulancia, turno int, atribuidos *[]int, e *estadoAmb) {
 	restante := len(e.cam) - e.pos
 	custoAtual := restante + distanciaAoHospital(e.alvoX, e.alvoY) + 1
@@ -148,7 +153,7 @@ func reavaliar(a Ambulancia, turno int, atribuidos *[]int, e *estadoAmb) {
 	*atribuidos = append(*atribuidos, g.ID)
 }
 
-// dá o próximo passo do caminho guardado.
+//seguirCaminho avança um passo no caminho guardado
 func seguirCaminho(a Ambulancia, e *estadoAmb) string {
 	if e.pos >= len(e.cam) { // já está em cima do chamado: fica parada para recolher
 		e.esperaX, e.esperaY = a.X, a.Y
@@ -161,8 +166,7 @@ func seguirCaminho(a Ambulancia, e *estadoAmb) string {
 	return nomeDir[d]
 }
 
-// define o movimento de uma ambulância / atribuidos guarda os
-// alvos de toda a equipe, para duas ambulâncias não irem ao mesmo chamado.
+//proximoMovimento define o movimento da ambulância nesse turno
 func proximoMovimento(a Ambulancia, turno int, atribuidos *[]int) string {
 	if !a.Livre {
 		return moverParaHospital(a.X, a.Y)

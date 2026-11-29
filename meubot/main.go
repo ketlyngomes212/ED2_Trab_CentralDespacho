@@ -1,5 +1,7 @@
 package main
 
+//main.go configura os buffers de entrada e saída e chama o ínicio em protocolo.go
+
 import (
 	"bufio"
 	"os"
